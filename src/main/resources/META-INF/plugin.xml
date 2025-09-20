@@ -1,0 +1,30 @@
+<!-- Plugin Configuration File. Read more: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html -->
+<idea-plugin>
+    <id>com.example.ninja</id>
+    <name>Ninja Plugin</name>
+    <vendor>Your Name</vendor>
+    <version>1.0.0</version>
+
+    <!-- Product and plugin compatibility requirements -->
+    <!-- https://plugins.jetbrains.com/docs/intellij/plugin-compatibility.html -->
+    <depends>com.intellij.modules.platform</depends>
+
+    <!-- Android Studio compatibility -->
+    <!-- Support both IntelliJ IDEA and Android Studio -->
+    <depends optional="true" config-file="android-studio.xml">org.jetbrains.android</depends>
+
+    <description><![CDATA[
+    Ninja Plugin - A plugin that works in both IntelliJ IDEA and Android Studio.
+    ]]></description>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <!-- Add your extensions here -->
+    </extensions>
+
+    <actions>
+        <action id="NinjaAction" class="com.example.ninja.NinjaAction" text="Ninja Action"
+                description="Sample action from Ninja Plugin">
+            <add-to-group group-id="ToolsMenu" anchor="first"/>
+        </action>
+    </actions>
+</idea-plugin>

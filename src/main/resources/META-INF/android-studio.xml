@@ -1,0 +1,11 @@
+<!-- Android Studio specific configuration -->
+<idea-plugin>
+    <!-- Android Studio specific extensions and actions can be defined here -->
+    <extensions defaultExtensionNs="com.intellij">
+        <!-- Android Studio specific extensions -->
+    </extensions>
+
+    <actions>
+        <!-- Android Studio specific actions -->
+    </actions>
+</idea-plugin>
