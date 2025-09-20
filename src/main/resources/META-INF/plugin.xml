@@ -8,6 +8,8 @@
     <!-- Product and plugin compatibility requirements -->
     <!-- https://plugins.jetbrains.com/docs/intellij/plugin-compatibility.html -->
     <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.lang</depends>
+    <depends>org.jetbrains.kotlin</depends>
 
     <!-- Android Studio compatibility -->
     <!-- Support both IntelliJ IDEA and Android Studio -->
@@ -18,7 +20,23 @@
     ]]></description>
 
     <extensions defaultExtensionNs="com.intellij">
-        <!-- Add your extensions here -->
+        <!-- Hilt intention actions -->
+        <intentionAction>
+            <className>com.example.ninja.hilt.AddHiltInjectConstructorIntention</className>
+            <category>Ninja</category>
+        </intentionAction>
+        <intentionAction>
+            <className>com.example.ninja.hilt.AddHiltAssistedInjectConstructorIntention</className>
+            <category>Ninja</category>
+        </intentionAction>
+        <intentionAction>
+            <className>com.example.ninja.hilt.AddHiltBindModuleIntention</className>
+            <category>Ninja</category>
+        </intentionAction>
+        <intentionAction>
+            <className>com.example.ninja.hilt.AddHiltProvideModuleIntention</className>
+            <category>Ninja</category>
+        </intentionAction>
     </extensions>
 
     <actions>
