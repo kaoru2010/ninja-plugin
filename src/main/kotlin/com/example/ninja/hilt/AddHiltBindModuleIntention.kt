@@ -18,7 +18,6 @@ import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.KtPsiFactory
 import org.jetbrains.kotlin.psi.KtSuperTypeEntry
-import org.jetbrains.kotlin.psi.KtSuperTypeList
 import org.jetbrains.kotlin.psi.KtTypeReference
 import org.jetbrains.kotlin.psi.namedFunctionRecursiveVisitor
 
@@ -62,7 +61,12 @@ class AddHiltBindModuleIntention : PsiElementBaseIntentionAction(), IntentionAct
             return
         }
 
-        val moduleName = "${ktClass.name?.replace("Impl$".toRegex(), "")}Module"
+        val className = ktClass.name ?: run {
+            thisLogger().warn("ktClass.name is null")
+            return
+        }
+
+        val moduleName = "${className.replace("Impl$".toRegex(), "")}Module"
 
         val ktFile = psiFactory.createFile(
             fileName = "$moduleName.kt",
@@ -73,7 +77,7 @@ class AddHiltBindModuleIntention : PsiElementBaseIntentionAction(), IntentionAct
                 appendLine("@dagger.hilt.InstallIn(dagger.hilt.components.SingletonComponent::class)")
                 appendLine("internal interface $moduleName {")
                 appendLine("    @dagger.Binds")
-                appendLine("    fun bind${interfaceShortName.asString()}(impl: ${ktClass.name}): ${interfaceShortName.asString()}")
+                appendLine("    fun bind${interfaceShortName.asString()}(impl: ${className}): ${interfaceShortName.asString()}")
                 appendLine("}")
             },
         ).let {

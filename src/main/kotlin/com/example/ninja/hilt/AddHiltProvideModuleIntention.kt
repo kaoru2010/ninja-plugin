@@ -18,7 +18,6 @@ import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.KtPsiFactory
 import org.jetbrains.kotlin.psi.KtSuperTypeEntry
-import org.jetbrains.kotlin.psi.KtSuperTypeList
 import org.jetbrains.kotlin.psi.KtTypeReference
 import org.jetbrains.kotlin.psi.namedFunctionRecursiveVisitor
 
@@ -62,7 +61,12 @@ class AddHiltProvideModuleIntention : PsiElementBaseIntentionAction(), Intention
             return
         }
 
-        val moduleName = "${ktClass.name?.replace("Impl$".toRegex(), "")}Module"
+        val className = ktClass.name ?: run {
+            thisLogger().warn("ktClass.name is null")
+            return
+        }
+
+        val moduleName = "${className.replace("Impl$".toRegex(), "")}Module"
 
         val ktFile = psiFactory.createFile(
             fileName = "$moduleName.kt",
@@ -74,7 +78,7 @@ class AddHiltProvideModuleIntention : PsiElementBaseIntentionAction(), Intention
                 appendLine("internal object $moduleName {")
                 appendLine("    @dagger.Provides")
                 appendLine("    fun provide${interfaceShortName.asString()}(): ${interfaceShortName.asString()} {")
-                appendLine("        return ${ktClass.name}()")
+                appendLine("        return ${className}()")
                 appendLine("    }")
                 appendLine("}")
             },
