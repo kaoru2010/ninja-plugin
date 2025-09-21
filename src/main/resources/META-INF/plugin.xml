@@ -2,7 +2,7 @@
 <idea-plugin>
     <id>com.example.ninja</id>
     <name>Ninja Plugin</name>
-    <vendor>Your Name</vendor>
+    <vendor>kaoru2010</vendor>
     <version>1.0.0</version>
 
     <!-- Product and plugin compatibility requirements -->
