@@ -7,8 +7,8 @@ import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
-import com.intellij.psi.impl.source.tree.LeafPsiElement
 import com.intellij.psi.util.findParentOfType
+import com.intellij.psi.util.parentOfType
 import com.example.ninja.findKotlinType
 import org.jetbrains.kotlin.idea.core.ShortenReferences
 import org.jetbrains.kotlin.idea.core.getFqNameWithImplicitPrefixOrRoot
@@ -18,7 +18,6 @@ import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.KtPsiFactory
 import org.jetbrains.kotlin.psi.KtSuperTypeEntry
-import org.jetbrains.kotlin.psi.KtSuperTypeList
 import org.jetbrains.kotlin.psi.KtTypeReference
 import org.jetbrains.kotlin.psi.namedFunctionRecursiveVisitor
 
@@ -26,7 +25,7 @@ class AddHiltBindModuleIntention : PsiElementBaseIntentionAction(), IntentionAct
     override fun startInWriteAction(): Boolean = true
 
     override fun getText(): String {
-        return "Hilt用の `@Bind` が含まれるモジュールを作る"
+        return "Hilt用の `@Binds` が含まれるモジュールを作る"
     }
 
     override fun getFamilyName(): String {
@@ -38,7 +37,7 @@ class AddHiltBindModuleIntention : PsiElementBaseIntentionAction(), IntentionAct
     }
 
     override fun isAvailable(project: Project, editor: Editor?, element: PsiElement): Boolean {
-        return element is LeafPsiElement && element.findParentOfType<KtSuperTypeList>() != null
+        return element.parentOfType<KtTypeReference>()?.parent is KtSuperTypeEntry
     }
 
     override fun invoke(project: Project, editor: Editor?, element: PsiElement) {
@@ -53,13 +52,21 @@ class AddHiltBindModuleIntention : PsiElementBaseIntentionAction(), IntentionAct
         val directory = element.containingFile?.containingDirectory ?: return
         val packageName = directory.getFqNameWithImplicitPrefixOrRoot()
 
-        val interfaceShortName = interfaceElement.fqName?.shortNameOrSpecial()
-        if (interfaceShortName?.isSpecial == true) {
-            project.thisLogger().info("interfaceElement is unexpected type : ${interfaceElement.fqName}")
+        val interfaceShortName = interfaceElement.fqName?.shortNameOrSpecial() ?: run {
+            thisLogger().warn("interfaceShortName is null : ${interfaceElement.fqName}")
+            return
+        }
+        if (interfaceShortName.isSpecial) {
+            thisLogger().info("interfaceElement is unexpected type : ${interfaceElement.fqName}")
             return
         }
 
-        val moduleName = "${ktClass.name?.replace("Impl$".toRegex(), "")}Module"
+        val className = ktClass.name ?: run {
+            thisLogger().warn("ktClass.name is null")
+            return
+        }
+
+        val moduleName = "${className.replace("Impl$".toRegex(), "")}Module"
 
         val ktFile = psiFactory.createFile(
             fileName = "$moduleName.kt",
@@ -70,7 +77,7 @@ class AddHiltBindModuleIntention : PsiElementBaseIntentionAction(), IntentionAct
                 appendLine("@dagger.hilt.InstallIn(dagger.hilt.components.SingletonComponent::class)")
                 appendLine("internal interface $moduleName {")
                 appendLine("    @dagger.Binds")
-                appendLine("    fun bind${interfaceShortName}(impl: ${ktClass.name}): $interfaceShortName")
+                appendLine("    fun bind${interfaceShortName.asString()}(impl: ${className}): ${interfaceShortName.asString()}")
                 appendLine("}")
             },
         ).let {
