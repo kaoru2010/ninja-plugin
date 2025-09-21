@@ -7,8 +7,8 @@ import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
-import com.intellij.psi.impl.source.tree.LeafPsiElement
 import com.intellij.psi.util.findParentOfType
+import com.intellij.psi.util.parentOfType
 import com.example.ninja.findKotlinType
 import org.jetbrains.kotlin.idea.core.ShortenReferences
 import org.jetbrains.kotlin.idea.core.getFqNameWithImplicitPrefixOrRoot
@@ -26,7 +26,7 @@ class AddHiltBindModuleIntention : PsiElementBaseIntentionAction(), IntentionAct
     override fun startInWriteAction(): Boolean = true
 
     override fun getText(): String {
-        return "Hilt用の `@Bind` が含まれるモジュールを作る"
+        return "Hilt用の `@Binds` が含まれるモジュールを作る"
     }
 
     override fun getFamilyName(): String {
@@ -38,7 +38,7 @@ class AddHiltBindModuleIntention : PsiElementBaseIntentionAction(), IntentionAct
     }
 
     override fun isAvailable(project: Project, editor: Editor?, element: PsiElement): Boolean {
-        return element is LeafPsiElement && element.findParentOfType<KtSuperTypeList>() != null
+        return element.parentOfType<KtSuperTypeEntry>() != null
     }
 
     override fun invoke(project: Project, editor: Editor?, element: PsiElement) {

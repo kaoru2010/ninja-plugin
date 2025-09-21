@@ -3,11 +3,12 @@ package com.example.ninja.hilt
 import com.intellij.codeInsight.intention.IntentionAction
 import com.intellij.codeInsight.intention.PsiElementBaseIntentionAction
 import com.intellij.openapi.editor.Editor
+import com.intellij.openapi.diagnostic.thisLogger
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
-import com.intellij.psi.impl.source.tree.LeafPsiElement
 import com.intellij.psi.util.findParentOfType
+import com.intellij.psi.util.parentOfType
 import com.example.ninja.findKotlinType
 import org.jetbrains.kotlin.idea.core.ShortenReferences
 import org.jetbrains.kotlin.idea.core.getFqNameWithImplicitPrefixOrRoot
@@ -37,7 +38,7 @@ class AddHiltProvideModuleIntention : PsiElementBaseIntentionAction(), Intention
     }
 
     override fun isAvailable(project: Project, editor: Editor?, element: PsiElement): Boolean {
-        return element is LeafPsiElement && element.findParentOfType<KtSuperTypeList>() != null
+        return element.parentOfType<KtSuperTypeEntry>() != null
     }
 
     override fun invoke(project: Project, editor: Editor?, element: PsiElement) {
@@ -52,7 +53,11 @@ class AddHiltProvideModuleIntention : PsiElementBaseIntentionAction(), Intention
         val directory = element.containingFile?.containingDirectory ?: return
         val packageName = directory.getFqNameWithImplicitPrefixOrRoot()
 
-        val interfaceShortName = interfaceElement.fqName?.shortName()
+        val interfaceShortName = interfaceElement.fqName?.shortNameOrSpecial()
+        if (interfaceShortName?.isSpecial == true) {
+            project.thisLogger().info("interfaceElement is unexpected type : ${interfaceElement.fqName}")
+            return
+        }
 
         val moduleName = "${ktClass.name?.replace("Impl$".toRegex(), "")}Module"
 

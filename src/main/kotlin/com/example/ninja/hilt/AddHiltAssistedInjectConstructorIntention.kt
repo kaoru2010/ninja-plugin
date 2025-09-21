@@ -54,11 +54,12 @@ class AddHiltAssistedInjectConstructorIntention : PsiElementBaseIntentionAction(
             ktClass.setVisibility(KtTokens.INTERNAL_KEYWORD)
         }
 
-        val factoryClassString = """
-@AssistedFactory
-interface ${ktClass.name}Factory {
-    fun create(): ${ktClass.name}
-}
-        """.trimIndent()
+        // TODO: AssistedFactory実装は未完了
+        // val factoryClassString = """
+        // @AssistedFactory
+        // interface ${ktClass.name}Factory {
+        //     fun create(): ${ktClass.name}
+        // }
+        // """.trimIndent()
     }
 }
