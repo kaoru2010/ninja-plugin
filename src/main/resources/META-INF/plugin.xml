@@ -3,7 +3,7 @@
     <id>com.example.ninja</id>
     <name>Ninja Plugin</name>
     <vendor>kaoru2010</vendor>
-    <version>1.0.0</version>
+    <version>0.0.1</version>
 
     <!-- Product and plugin compatibility requirements -->
     <!-- https://plugins.jetbrains.com/docs/intellij/plugin-compatibility.html -->
