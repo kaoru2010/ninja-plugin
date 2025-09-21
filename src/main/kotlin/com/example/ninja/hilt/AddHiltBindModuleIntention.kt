@@ -38,7 +38,7 @@ class AddHiltBindModuleIntention : PsiElementBaseIntentionAction(), IntentionAct
     }
 
     override fun isAvailable(project: Project, editor: Editor?, element: PsiElement): Boolean {
-        return element.parentOfType<KtSuperTypeEntry>() != null
+        return element.parentOfType<KtTypeReference>()?.parent is KtSuperTypeEntry
     }
 
     override fun invoke(project: Project, editor: Editor?, element: PsiElement) {
@@ -53,9 +53,12 @@ class AddHiltBindModuleIntention : PsiElementBaseIntentionAction(), IntentionAct
         val directory = element.containingFile?.containingDirectory ?: return
         val packageName = directory.getFqNameWithImplicitPrefixOrRoot()
 
-        val interfaceShortName = interfaceElement.fqName?.shortNameOrSpecial()
-        if (interfaceShortName?.isSpecial == true) {
-            project.thisLogger().info("interfaceElement is unexpected type : ${interfaceElement.fqName}")
+        val interfaceShortName = interfaceElement.fqName?.shortNameOrSpecial() ?: run {
+            thisLogger().warn("interfaceShortName is null : ${interfaceElement.fqName}")
+            return
+        }
+        if (interfaceShortName.isSpecial) {
+            thisLogger().info("interfaceElement is unexpected type : ${interfaceElement.fqName}")
             return
         }
 
@@ -70,7 +73,7 @@ class AddHiltBindModuleIntention : PsiElementBaseIntentionAction(), IntentionAct
                 appendLine("@dagger.hilt.InstallIn(dagger.hilt.components.SingletonComponent::class)")
                 appendLine("internal interface $moduleName {")
                 appendLine("    @dagger.Binds")
-                appendLine("    fun bind${interfaceShortName}(impl: ${ktClass.name}): $interfaceShortName")
+                appendLine("    fun bind${interfaceShortName.asString()}(impl: ${ktClass.name}): ${interfaceShortName.asString()}")
                 appendLine("}")
             },
         ).let {
