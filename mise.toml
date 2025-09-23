@@ -1,0 +1,4 @@
+[tools]
+github-cli = "2.74"
+java = "zulu-21"
+rg = "14.1"

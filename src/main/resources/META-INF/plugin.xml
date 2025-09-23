@@ -37,12 +37,38 @@
             <className>com.example.ninja.hilt.AddHiltProvideModuleIntention</className>
             <category>Ninja</category>
         </intentionAction>
+
+        <!-- Compose intention actions -->
+        <intentionAction>
+            <className>com.example.ninja.AddPreviewFunctionIntention</className>
+            <category>Ninja</category>
+        </intentionAction>
+        <intentionAction>
+            <className>com.example.ninja.AddMappingParameterListIntention</className>
+            <category>Ninja</category>
+        </intentionAction>
+        <intentionAction>
+            <className>com.example.ninja.ExtractFunctionToSeparateFileIntention</className>
+            <category>Ninja</category>
+        </intentionAction>
+        <intentionAction>
+            <className>com.example.ninja.AddMissingArgumentsIntention</className>
+            <category>Ninja</category>
+        </intentionAction>
+        <intentionAction>
+            <className>com.example.ninja.AddMissingArgumentsIntoViewModelIntention</className>
+            <category>Ninja</category>
+        </intentionAction>
     </extensions>
 
     <actions>
         <action id="NinjaAction" class="com.example.ninja.NinjaAction" text="Ninja Action"
                 description="Sample action from Ninja Plugin">
             <add-to-group group-id="ToolsMenu" anchor="first"/>
+        </action>
+        <action id="CreateComposableFunAction" class="com.example.ninja.CreateComposableFunAction"
+                text="New Composable Function" description="Create a new Composable function">
+            <add-to-group group-id="NewGroup" anchor="before" relative-to-action="NewFile"/>
         </action>
     </actions>
 </idea-plugin>
